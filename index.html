@@ -171,7 +171,7 @@ function cartSheet(){const c=calc();
  $("#cc").onclick=()=>{cart={};disc="0";paid="";closeSheet();render()};
  $("#rec").onclick=record}
 function record(){const c=calc();if(!c.it.length)return;
- if(!lic().ok&&D.orders.length>=LIM){licSheet();return}
+ if(blocked()){licSheet();return}
  if(!agent.trim()){toast("Enter the re-order contact");return}
  if(!cname.trim()){toast("Enter the customer name");return}
  if(paid!==""&&parseFloat(paid)<0){toast("Amount paid cannot be negative");return}
@@ -512,7 +512,7 @@ const brn=()=>regB().branch||((typeof D!=="undefined"&&D.biz&&D.biz.branch)||"")
 const pfx=()=>regB().code?regB().code+"-":"";
 const regFull=()=>reg()?reg()+(regB().branch?" - "+regB().branch:""):"";
 const nrm=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
-const VER="LITE 121326 V.025",LIM=20,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
+const VER="LITE 121326 V.026",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
 const h2u=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,why:""};
@@ -520,13 +520,19 @@ function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,w
   if(k.indexOf("IFPOS-")!==0)return{ok:false,why:"Not a valid key"};const [p,s]=k.slice(6).split(".");const pb=b64u(p),sb=b64u(s);
   if(!nacl.sign.detached.verify(pb,sb,h2u(PUB)))return{ok:false,why:"Key not valid"};
   const [name,exp]=new TextDecoder().decode(pb).split("|");
-  if(exp&&exp<today())return{ok:false,why:"Key expired "+exp,name};
+  if(exp&&exp<today())return{ok:false,why:"Key expired "+exp,name,expired:true,exp};
   {const rg=reg();if(rg&&nrm(name)!==nrm(rg)&&nrm(name)!==nrm(regFull()))return{ok:false,why:"This key is for \u201c"+name+"\u201d, but this app is registered to \u201c"+regFull()+"\u201d. Contact Jet Galgo 0969 142 3223 (call/SMS).",name}}
   return{ok:true,name,exp}}catch(e){return{ok:false,why:"Key not valid"}}}
 const lic=()=>licCheck(D.lic);
 const trialLeft=()=>Math.max(0,LIM-D.orders.length);
+const blocked=()=>{const L=lic();return !L.ok&&(D.orders.length>=LIM||!!L.expired)};
+function licBanner(){const L=lic(),n=D.orders.length,st="border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.4",b='<br><button class="p" data-do="lic" style="margin-top:8px">🔑 Enter license key</button>';
+ if(L.ok){if(!L.exp)return"";const d=Math.round((new Date(L.exp+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);return d<=14&&d>=0?`<div style="background:#FFF4D6;border:1px solid #E5B93C;color:#5a4300;${st}"><b>License ends ${esc(L.exp)}</b> (${d} day${d===1?"":"s"} left). Contact your supplier to renew: Jet Galgo 0969 142 3223 (call/SMS).${b}</div>`:""}
+ if(blocked())return`<div style="background:#FDE3E3;border:1px solid #D64545;color:#6b1010;${st}"><b>🔒 ${L.expired?"Your license expired on "+esc(L.exp)+".":"Trial finished: "+n+" of "+LIM+" sales used (voided sales count)."}</b> Selling is paused. You can still view, export and back up your data. Enter a license key to keep selling. Get one from Jet Galgo 0969 142 3223 (call/SMS).${b}</div>`;
+ if(n>0&&LIM-n<=3)return`<div style="background:#FFF4D6;border:1px solid #E5B93C;color:#5a4300;${st}"><b>Trial: ${LIM-n} sale${LIM-n===1?"":"s"} left</b> (${n} of ${LIM} used; voided sales count). Get your license key from Jet Galgo 0969 142 3223 (call/SMS).${b}</div>`;
+ return""}
 function licSheet(){const L=lic();
- sheet(`<h3>🔑 License</h3>${reg()?`<div class="note" style="margin-bottom:6px">🔒 Registered to <b>${esc(regFull())}</b>. Your key must be issued for this name (or for the company name alone).</div>`:""}${L.ok?`<div class="card" style="border-color:var(--ok)"><b>Licensed to ${esc(L.name)}</b><div class="m">${L.exp?"Valid until "+esc(L.exp):"No expiry"}</div></div>`:`<div class="note">Trial: ${D.orders.length} of ${LIM} orders used${D.orders.length>=LIM?". <b>Limit reached. Enter a license key to keep selling.</b>":"."}${L.why?`<br><b style="color:var(--bad)">${esc(L.why)}</b>`:""}</div>`}
+ sheet(`<h3>🔑 License</h3>${reg()?`<div class="note" style="margin-bottom:6px">🔒 Registered to <b>${esc(regFull())}</b>. Your key must be issued for this name (or for the company name alone).</div>`:""}${L.ok?`<div class="card" style="border-color:var(--ok)"><b>Licensed to ${esc(L.name)}</b><div class="m">${L.exp?"Valid until "+esc(L.exp):"No expiry"}</div></div>`:`<div class="note">Trial: ${D.orders.length} of ${LIM} sales used${D.orders.length>=LIM?". <b>Limit reached. Enter a license key to keep selling.</b>":". Voided sales count."}${L.why?`<br><b style="color:var(--bad)">${esc(L.why)}</b>`:""}</div>`}
  <label>${L.ok?"Replace key":"License key"}</label><textarea id="lk" rows="4" style="width:100%" placeholder="IFPOS-…"></textarea>
  <div class="note">Get a key from your i-fern supplier: Jet Galgo 0969 142 3223 (call/SMS). Your key is saved in your Excel export.</div>
  <div class="row" style="margin-top:10px"><button onclick="closeSheet()">Close</button><button class="p" id="lkb">Activate</button></div>`);
@@ -627,7 +633,7 @@ setInterval(()=>{snapNow();folderSave(false)},18e5);setTimeout(snapNow,15e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){snapNow();folderSave(false)}});
 if(canDir)idb("get","dir").then(h=>{if(h){bkH=h;render()}}).catch(()=>{});
 function render(){const y=window.scrollY;nav();$("#vtag").textContent=VER+(lic().ok?"":" TRIAL");{const L=lic();$("#sub").textContent=(L.ok?(regFull()||L.name):(reg()?regFull()+" · ":"")+"TRIAL "+D.orders.length+"/"+LIM+" orders")+" · "+new Date().toLocaleDateString("en-PH",{weekday:"long",month:"short",day:"numeric"})}
- $("#main").innerHTML=bkBanner()+(tab==="sell"?vSell():tab==="log"?vLog():tab==="inv"?vInv():tab==="cus"?vCus():vSum());bar();const m=$("#main"),on=(s,f)=>m.querySelectorAll(s).forEach(f);
+ $("#main").innerHTML=licBanner()+bkBanner()+(tab==="sell"?vSell():tab==="log"?vLog():tab==="inv"?vInv():tab==="cus"?vCus():vSum());bar();const m=$("#main"),on=(s,f)=>m.querySelectorAll(s).forEach(f);
  on("[data-g]",b=>b.onclick=()=>{grp=b.dataset.g;render()});
  on("[data-do]",b=>b.onclick=()=>({pkm:pkmSheet,prod:()=>prodSheet(null),rtxt:repText,rxl:repXlsx,biz:bizSheet,lic:licSheet,load:loadSheet,exp:()=>exportXlsx(),bkf:chooseFolder,bks:stopFolder,bkr:snapSheet,bka:allowFolder,add:addStock,pk:pkSheet,prices:priceSheet,count:countSheet,ro:roSheet})[b.dataset.do]());
  on("[data-cc]",b=>b.onclick=()=>contacted(b.dataset.cc));on("[data-ce]",b=>b.onclick=()=>custEdit(b.dataset.ce));
@@ -641,6 +647,7 @@ function render(){const y=window.scrollY;nav();$("#vtag").textContent=VER+(lic()
 $("#hlogo").src=LOGOW;
 render();
 if(reg()){D.biz=D.biz||{};D.biz.name=reg();D.biz.branch=regB().branch;save()}
+if(blocked())setTimeout(licSheet,600);
 if(!D.welcomed&&!D.orders.length&&!(D.biz&&((!reg()&&D.biz.name)||D.biz.contact||D.biz.phone)))setTimeout(()=>bizSheet(false,true),400);
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
