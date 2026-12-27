@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="i-fern POS">
 <meta name="theme-color" content="#0E3B2C">
-<title>i-fern POS - Prototype</title>
-<meta name="claude:search" content="Clickable mobile prototype of a tap-to-sell point-of-sale and inventory tracker for i-fern dealers. Tap product tiles or package buttons to build a cart, take payment with discount, partial payment or utang, void sales, check stock and see a day-end cash summary. Printing the checklist and counseling guide is optional. ">
+<title>i-fern POS Lite</title>
+<meta name="claude:search" content="Mobile tap-to-sell point-of-sale and inventory tracker for i-fern dealers. Tap product tiles or package buttons to build a cart, take payment with discount, partial payment or utang, void sales, check stock and see a day-end cash summary. Printing the checklist and counseling guide is optional. ">
 <style>
 :root{--bg:#f2f6f1;--card:#fff;--ink:#17301a;--mut:#5c7060;--line:#dbe6d9;--pri:#2e7d32;--pri2:#e4f2e3;--warn:#b45309;--warn2:#fef3c7;--bad:#b91c1c;--bad2:#fee2e2;--ok:#166534;--ok2:#dcfce7;--aur:#9d3a73;--aur2:#fbe7f2}
 @media(prefers-color-scheme:dark){:root{--bg:#10190f;--card:#1a2619;--ink:#e6f2e4;--mut:#9db59f;--line:#2a402a;--pri:#6fcf76;--pri2:#16341a;--warn:#fbbf24;--warn2:#3a2d0a;--bad:#f87171;--bad2:#3b1414;--ok:#4ade80;--ok2:#10301c;--aur:#f0a3cf;--aur2:#3a1630}}
@@ -373,7 +373,7 @@ function vInv(){const row=p=>{const oh=onHand(p.id),pr=price(p.id),sv=oh>0&&oh<=
  return bkCard()+`<div class="card"><h2>Data file</h2><div class="note" style="margin-bottom:8px">Works with the same <b>ifern-data.xlsx</b> as the i-fern tracker.${D.src?" Loaded: "+esc(D.src):""}</div><div class="row"><button class="p" data-do="load">Load .xlsx</button><button data-do="exp">Export .xlsx</button></div><div class="row" style="margin-top:6px"><button data-do="biz">🏪 My business (company &amp; re-order contact)</button></div><div class="row" style="margin-top:6px"><button data-do="add">Add stock</button><button data-do="pk">Packages bought</button><button data-do="prices">Prices</button></div><div class="row" style="margin-top:6px"><button data-do="count">📋 Stock count</button><button data-do="ro">Re-order (DP)</button></div><div class="row" style="margin-top:6px"><button data-do="pkm">📦 Packages &amp; promos</button><button data-do="prod">+ Add product</button></div><div class="row" style="margin-top:6px"><button data-do="lic">🔑 License</button></div></div>
  <div class="grid"><div class="kpi"><b>${peso(cap)}</b><span>Stock-in value @ SRP</span></div><div class="kpi"><b>${peso(bal)}</b><span>On-hand value @ SRP</span></div></div><div class="note" style="margin:6px 2px 10px">On hand @ DP (cost): ${peso(cost)}</div>
  <div class="card"><h2>i-FERN</h2>${PR.filter(p=>p.cat==="F").map(row).join("")}</div><div class="card"><h2>AURORA</h2>${PR.filter(p=>p.cat==="A").map(row).join("")}</div>
- <div class="card"><h2>Prototype</h2><button class="d" id="rst" style="width:100%">Clear everything (blank inventory)</button><div class="note" style="margin-top:6px">Starts blank. Data is saved only in this browser, so export a copy to keep it.</div></div>`}
+ <div class="card"><h2>i-fern POS Lite</h2><button class="d" id="rst" style="width:100%">Clear everything (blank inventory)</button><div class="note" style="margin-top:6px">Starts blank. Data is saved only in this browser, so export a copy to keep it.</div></div>`}
 /* ---------- SUMMARY ---------- */
 const dOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 function rng(){const td=today();if(view==="today")return[td,td,"Today"];if(view==="yday")return[dOff(-1),dOff(-1),"Yesterday"];if(view==="week")return[dOff(-6),td,"Last 7 days"];
@@ -398,7 +398,7 @@ function vSum(){const S=live().filter(o=>inR(o.t));const net=S.reduce((a,o)=>a+o
 const need=()=>{if(typeof XLSX==="undefined"){toast("Excel library not loaded. Check the internet connection and reload.");return false}return true};
 const tsOf=d=>{const x=new Date(String(d||"").slice(0,10)+"T12:00:00");return isNaN(x)?Date.now():x.getTime()};
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isNaN(n)?0:n};
-function loadSheet(){sheet(`<h3>Load ifern-data.xlsx</h3><div class="note">Reads the same file the i-fern tracker uses: Price List, Initial Stock, Packages, Stock Adjustments, Re-orders, Sales Log, Orders and Payments. It replaces what is in this prototype${D.orders.length||totalIn()?" (export first if you want to keep it)":""}.</div><label>Choose the file</label><input type="file" id="lf" accept=".xlsx,.xls"><div id="lmsg" class="note" style="margin-top:8px"></div>`);
+function loadSheet(){sheet(`<h3>Load ifern-data.xlsx</h3><div class="note">Reads the same file the i-fern tracker uses: Price List, Initial Stock, Packages, Stock Adjustments, Re-orders, Sales Log, Orders and Payments. It replaces what is in i-fern POS Lite${D.orders.length||totalIn()?" (export first if you want to keep it)":""}.</div><label>Choose the file</label><input type="file" id="lf" accept=".xlsx,.xls"><div id="lmsg" class="note" style="margin-top:8px"></div>`);
  $("#lf").onchange=async e=>{const f=e.target.files[0];if(!f||!need())return;try{const r=importWB(await f.arrayBuffer(),f.name);$("#lmsg").innerHTML=r;render()}catch(err){$("#lmsg").textContent="Could not read this file: "+err.message}}}
 function importWB(buf,name){
  const wb=XLSX.read(buf,{type:"array"});const rows=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:""}):[];
@@ -512,7 +512,7 @@ const brn=()=>regB().branch||((typeof D!=="undefined"&&D.biz&&D.biz.branch)||"")
 const pfx=()=>regB().code?regB().code+"-":"";
 const regFull=()=>reg()?reg()+(regB().branch?" - "+regB().branch:""):"";
 const nrm=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
-const VER="LITE 121326 V.026",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
+const VER="LITE 121326 V.027",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
 const h2u=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,why:""};
@@ -642,7 +642,7 @@ function render(){const y=window.scrollY;nav();$("#vtag").textContent=VER+(lic()
  on("[data-tile]",b=>b.onclick=()=>{const pid=+b.dataset.tile;const q=cart[pid]?unitsOf({pid,bt:cart[pid].bt,pcs:cart[pid].pcs}):0;if(q+PR[pid].u>onHand(pid)){toast("Not enough stock");return}tileAdd(pid,1);render()});
  on("[data-pkq]",b=>b.onclick=()=>{const i=+b.dataset.pkq,P=pks()[i];let skip=0;Object.entries(P.items).forEach(([k,q])=>{const pid=+k;const have=cart[pid]?cart[pid].bt:0;const can=Math.floor(onHand(pid)/PR[pid].u)-have;const add=Math.max(0,Math.min(q,can));if(add<q)skip++;if(add)tileAdd(pid,add)});render();toast(P.name+" added"+(skip?" ("+skip+" item(s) limited by stock)":""))});
  on("[data-void]",b=>b.onclick=()=>voidO(b.dataset.void));on("[data-prt]",b=>b.onclick=()=>printSheet(b.dataset.prt));on("[data-rc]",b=>b.onclick=()=>recSheet(b.dataset.rc));on("[data-pay2]",b=>b.onclick=()=>payO(b.dataset.pay2));on("[data-v]",b=>b.onclick=()=>{view=b.dataset.v;render()});{const f=$("#rf"),g=$("#rt");if(f)f.onchange=()=>{rFrom=f.value;render()};if(g)g.onchange=()=>{rTo=g.value;render()}}
- const r=$("#rst");if(r)r.onclick=()=>{sheet(`<h3>Clear everything?</h3><div class="note">All stock, sales and prices in this prototype are removed. Export first if you want a copy.</div><div class="row" style="margin-top:12px"><button onclick="closeSheet()">Cancel</button><button class="p d" id="rg">Reset</button></div>`);$("#rg").onclick=()=>{D=seed();save();cart={};closeSheet();render()}};
+ const r=$("#rst");if(r)r.onclick=()=>{sheet(`<h3>Clear everything?</h3><div class="note">All stock, sales and prices in i-fern POS Lite are removed. Export first if you want a copy.</div><div class="row" style="margin-top:12px"><button onclick="closeSheet()">Cancel</button><button class="p d" id="rg">Reset</button></div>`);$("#rg").onclick=()=>{D=seed();save();cart={};closeSheet();render()}};
  window.scrollTo(0,y)}
 $("#hlogo").src=LOGOW;
 render();
