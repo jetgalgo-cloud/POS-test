@@ -37,7 +37,7 @@ button.d{color:var(--bad);border-color:var(--bad)}button.s{padding:5px 10px;font
 .tile.A{background:var(--aur2)}.tile.F{background:var(--pri2)}
 .tile b{display:block;font-size:14px;line-height:1.15}.tile small{color:var(--mut);display:block}.tile .pr{font-weight:700;margin-top:3px}
 .tile .n{position:absolute;top:6px;right:6px;background:var(--pri);color:#fff;border-radius:99px;min-width:22px;text-align:center;font-size:12px;font-weight:700;padding:1px 6px}
-.tile .st{position:absolute;bottom:6px;right:8px;font-size:11px;color:var(--mut)}.tile.out{opacity:.5}.tile{cursor:pointer}.pcb{margin-top:6px;padding:4px 8px;font-size:12px;border-radius:99px;background:var(--card);border:1px solid var(--pri);color:var(--pri);font-weight:600}.stp{display:flex;align-items:center;gap:6px;margin-top:6px}.stp button{padding:2px 10px;font-size:17px}.stp span{min-width:26px;text-align:center}.qk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.qk button{flex:1;padding:9px 4px}
+.tile .st{position:absolute;bottom:6px;right:8px;font-size:11px;color:var(--mut)}.tile.out{opacity:.5}.tile{cursor:pointer}.pcb{margin-top:6px;padding:9px 12px;min-height:40px;font-size:12px;border-radius:99px;background:var(--card);border:1px solid var(--pri);color:var(--pri);font-weight:600}.stp{display:flex;align-items:center;gap:6px;margin-top:6px}.stp button{padding:2px 10px;font-size:17px}.stp span{min-width:26px;text-align:center}.qk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.qk button{flex:1;padding:9px 4px}
 .pk{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.pk button{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
 .item .n{font-weight:600}.item .m{font-size:12px;color:var(--mut)}
@@ -178,7 +178,7 @@ function record(){const c=calc();if(!c.it.length)return;
  const bad=c.it.find(i=>unitsOf(i)>onHand(i.pid));if(bad){toast("Not enough stock: "+PR[bad.pid].name);return}
  const pv=paid===""?(pay==="Utang"?0:c.t):parseFloat(paid)||0;
  const o={no:pfx()+"R"+String(D.next).padStart(5,"0"),t:Date.now(),name:cname.trim().toUpperCase(),phone:cphone,agent:agent.trim().toUpperCase(),pay,items:c.it.map(i=>({...i,amt:lineAmt(i),cost:unitsOf(i)/PR[i.pid].u*price(i.pid).dp})),gross:c.g,disc:c.d,total:c.t,paid:Math.min(pv,c.t),change:isCash(pay)&&pv>c.t?pv-c.t:0};
- o.ps={};PR.forEach(p=>{const r=price(p.id);o.ps[p.id]=[r.bt,r.pc]});D.next++;D.orders.push(o);save();folderReceipt(o);
+ o.ps={};PR.forEach(p=>{const r=price(p.id);o.ps[p.id]=[r.bt,r.pc]});D.next++;D.orders.push(o);save();askPersist();folderReceipt(o);
  const msg=o.change?" · Change "+peso(o.change):balOf(o)>0.5?" · Balance "+peso(balOf(o)):"";
  const pr=printChk?" (print: checklist"+(printGuide?" + guide":"")+")":"";
  cart={};disc="0";paid="";cname="";cphone="";closeSheet();render();doneSheet(o);if(printChk)printOrder(o.no,printGuide);toast("Recorded "+o.no+" · "+peso(o.total)+msg)}
@@ -512,7 +512,7 @@ const brn=()=>regB().branch||((typeof D!=="undefined"&&D.biz&&D.biz.branch)||"")
 const pfx=()=>regB().code?regB().code+"-":"";
 const regFull=()=>reg()?reg()+(regB().branch?" - "+regB().branch:""):"";
 const nrm=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
-const VER="LITE 121326 V.027",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
+const VER="LITE 121326 V.028",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
 const h2u=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,why:""};
@@ -621,6 +621,12 @@ async function stopFolder(){bkH=null;try{await idb("del","dir")}catch(e){}setBK(
 async function allowFolder(){const ok=await folderSave(true);render();toast(ok?"Saved to folder":"Folder access was not allowed")}
 function snapSheet(){idb("get","snaps").then(a=>{a=a||[];sheet(`<h3>Restore a snapshot</h3><div class="note">The app keeps up to 5 automatic snapshots (every 30 minutes while it is open and the data changed). They live in this browser only, so they do not replace Export.${a.length?"":" No snapshot yet."}</div>`+a.map((s,i)=>`<div class="item"><div><div class="n">${esc(tm(s.t))}</div><div class="m">${s.n} order(s)</div></div><button onclick="restoreSnap(${i})">Restore</button></div>`).join("")+`<div class="row" style="margin-top:12px"><button onclick="closeSheet()">Close</button></div>`)})}
 function restoreSnap(i){idb("get","snaps").then(a=>{const s=(a||[])[i];if(!s)return;sheet(`<h3>Restore ${esc(tm(s.t))}?</h3><div class="note">Your current data is saved as a new snapshot first, then replaced by this one. The app reloads.</div><div class="row" style="margin-top:12px"><button onclick="closeSheet()">Cancel</button><button class="p d" id="rsg">Restore</button></div>`);$("#rsg").onclick=async()=>{await snapNow(true);try{localStorage.setItem(K,s.j)}catch(e){toast("Could not restore");return}location.reload()}})}
+const IOSK=K+"-ios",isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isStand=()=>navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+function askPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+function iosBanner(){if(!isIOS||isStand())return"";let t=0;try{t=+localStorage.getItem(IOSK)||0}catch(e){}if(Date.now()-t<2*864e5)return"";
+ const st="background:#FFF4D6;border:1px solid #E5B93C;color:#5a4300;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.4",hd=hasData(),
+ b=(d,l)=>`<button class="p" data-do="${d}" style="margin-top:8px;margin-right:6px">${l}</button>`;
+ return`<div style="${st}"><b>📲 iPhone tip.</b> Safari can erase this app's data if it is not opened for about a week. `+(hd?`<b>Export .xlsx</b> first. Then tap <b>Share → Add to Home Screen</b>, open the new icon and tap <b>Load ifern-data.xlsx</b>. The icon starts empty.`:`Tap <b>Share → Add to Home Screen</b> now and open the app from the new icon.`)+`<br>${hd?b("exp","Export .xlsx"):""}${b("ios","Remind me later")}</div>`}
 function bkBanner(){if(!hasData())return"";const b=BK(),st="background:#FFF4D6;border:1px solid #E5B93C;color:#5a4300;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.4";
  const btn=(d,l)=>`<button class="p" data-do="${d}" style="margin-top:8px;margin-right:6px">${l}</button>`,fb=canDir&&!bkH?btn("bkf","📁 Choose backup folder"):"";
  if(bkH&&b.fsave&&Date.now()-b.fsave<2*36e5)return`<div class="note" style="margin-bottom:8px">✔ Auto-saving to folder “${esc(bkH.name)}” · last save ${esc(ago(b.fsave))}</div>`;
@@ -629,13 +635,13 @@ function bkBanner(){if(!hasData())return"";const b=BK(),st="background:#FFF4D6;b
  if(Date.now()-b.lastExp>BKD&&b.expSig!==sig())return`<div style="${st}"><b>⚠ Last backup: ${esc(ago(b.lastExp))}.</b> Sales and stock since then are saved only in this browser. Tap <b>Export</b>.<br>${btn("exp","Export .xlsx")}${fb}</div>`;
  return""}
 function bkCard(){const b=BK();return`<div class="card"><h2>Backup</h2><div class="note" style="margin-bottom:8px">Your data is saved in this browser only. <b>Export .xlsx</b> makes a file you can keep.${b.lastExp?" Last export: "+esc(tm(b.lastExp))+".":" You have not exported yet."}</div>`+(canDir?(bkH?`<div class="note" style="margin-bottom:8px">📁 Folder: <b>${esc(bkH.name)}</b>. ifern-data.xlsx is saved every 30 minutes and each receipt PDF is saved as you sell.</div><div class="row"><button data-do="bks">Stop folder auto-save</button></div>`:`<div class="note" style="margin-bottom:8px">Make a folder named <b>IFERN POS</b> inside Downloads, then pick it. The app then saves ifern-data.xlsx every 30 minutes and every receipt PDF there.</div><div class="row"><button data-do="bkf">📁 Choose backup folder</button></div>`):`<div class="note" style="margin-bottom:8px">Auto-save to a folder is not available in this browser (iPhone). Use Export, then save the file to Files.</div>`)+`<div class="row" style="margin-top:6px"><button data-do="bkr">🕘 Restore a snapshot</button></div></div>`}
-setInterval(()=>{snapNow();folderSave(false)},18e5);setTimeout(snapNow,15e3);
+if(hasData())askPersist();setInterval(()=>{snapNow();folderSave(false)},18e5);setTimeout(snapNow,15e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){snapNow();folderSave(false)}});
 if(canDir)idb("get","dir").then(h=>{if(h){bkH=h;render()}}).catch(()=>{});
 function render(){const y=window.scrollY;nav();$("#vtag").textContent=VER+(lic().ok?"":" TRIAL");{const L=lic();$("#sub").textContent=(L.ok?(regFull()||L.name):(reg()?regFull()+" · ":"")+"TRIAL "+D.orders.length+"/"+LIM+" orders")+" · "+new Date().toLocaleDateString("en-PH",{weekday:"long",month:"short",day:"numeric"})}
- $("#main").innerHTML=licBanner()+bkBanner()+(tab==="sell"?vSell():tab==="log"?vLog():tab==="inv"?vInv():tab==="cus"?vCus():vSum());bar();const m=$("#main"),on=(s,f)=>m.querySelectorAll(s).forEach(f);
+ $("#main").innerHTML=licBanner()+iosBanner()+bkBanner()+(tab==="sell"?vSell():tab==="log"?vLog():tab==="inv"?vInv():tab==="cus"?vCus():vSum());bar();const m=$("#main"),on=(s,f)=>m.querySelectorAll(s).forEach(f);
  on("[data-g]",b=>b.onclick=()=>{grp=b.dataset.g;render()});
- on("[data-do]",b=>b.onclick=()=>({pkm:pkmSheet,prod:()=>prodSheet(null),rtxt:repText,rxl:repXlsx,biz:bizSheet,lic:licSheet,load:loadSheet,exp:()=>exportXlsx(),bkf:chooseFolder,bks:stopFolder,bkr:snapSheet,bka:allowFolder,add:addStock,pk:pkSheet,prices:priceSheet,count:countSheet,ro:roSheet})[b.dataset.do]());
+ on("[data-do]",b=>b.onclick=()=>({pkm:pkmSheet,prod:()=>prodSheet(null),rtxt:repText,rxl:repXlsx,biz:bizSheet,lic:licSheet,load:loadSheet,exp:()=>exportXlsx(),ios:()=>{try{localStorage.setItem(IOSK,Date.now())}catch(e){}render()},bkf:chooseFolder,bks:stopFolder,bkr:snapSheet,bka:allowFolder,add:addStock,pk:pkSheet,prices:priceSheet,count:countSheet,ro:roSheet})[b.dataset.do]());
  on("[data-cc]",b=>b.onclick=()=>contacted(b.dataset.cc));on("[data-ce]",b=>b.onclick=()=>custEdit(b.dataset.ce));
  const cq=$("#cq");if(cq){cq.oninput=()=>{custQ=cq.value;const p=cq.selectionStart;render();const n=$("#cq");n.focus();n.setSelectionRange(p,p)}}const dq=$("#dq");if(dq)dq.onchange=()=>{dueOnly=dq.checked;render()};
  on("[data-tpc]",b=>b.onclick=e=>{e.stopPropagation();pcsSheet(+b.dataset.tpc)});
