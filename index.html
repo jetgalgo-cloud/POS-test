@@ -512,7 +512,7 @@ const brn=()=>regB().branch||((typeof D!=="undefined"&&D.biz&&D.biz.branch)||"")
 const pfx=()=>regB().code?regB().code+"-":"";
 const regFull=()=>reg()?reg()+(regB().branch?" - "+regB().branch:""):"";
 const nrm=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
-const VER="LITE 121326 V.029",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
+const VER="LITE 121326 V.030",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
 const h2u=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,why:""};
