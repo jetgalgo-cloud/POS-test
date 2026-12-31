@@ -23,5 +23,5 @@ Jet Galgo, 0969 142 3223 (call/SMS)
 ## Guides
 
 - [How to use (PDF)](docs/POS-Lite-HOW-TO-USE-V034.pdf) or [web page](docs/POS-Lite-HOW-TO-USE-V034.html)
-- [All screenshots (zip)](docs/POS-Lite-V034-screenshots.zip)
+- [All screenshots](docs/screenshots/)
 - [What changed in each version](docs/POS-Lite-CHANGELOG.md)
