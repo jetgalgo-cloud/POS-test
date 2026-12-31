@@ -29,7 +29,7 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:9px;cursor:pointer}
 button.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
-button.d{color:var(--bad);border-color:var(--bad)}button.s{padding:5px 10px;font-size:13px}button:disabled{opacity:.45}
+button.d{color:var(--bad);border-color:var(--bad)}button.p.d{background:var(--bad);border-color:var(--bad);color:#fff}button.s{padding:5px 10px;font-size:13px}button:disabled{opacity:.45}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fit{flex:0 0 auto}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;padding:8px 6px;font-size:13px}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -87,19 +87,35 @@ let PR=[["F-C 1000","(60s/bot)",60,14,850,700],["F-D3X","(60s/bot)",60,33,1990,1
 const BASEN=17;const full=p=>(p.name+(p.lab?" "+p.lab:"")).trim();
 const PKG=[["Essential",[1,0,1,0,1,1,0,0,1,1,3,3,2,1,0,0,1],11990],["Reseller",[3,1,3,2,3,3,2,1,1,1,4,5,5,1,1,1,1],35970],["Premium",[7,3,7,7,7,7,5,4,3,3,8,9,8,2,1,1,1],83930],["Family",[35,15,35,35,35,35,25,20,15,15,40,45,40,10,5,5,5],419650],["Corporate",[63,27,63,63,63,63,45,36,27,27,72,81,72,18,9,9,9],755370]];
 const PHARMA=[["Pharmacy Family",454650,{0:50,1:15,2:50,3:50,4:50,5:50,6:20,7:40,8:20,9:25}],["Pharmacy Premium Business",90930,{0:10,1:3,2:10,3:10,4:10,5:10,6:4,7:8,8:4,9:5}],["Pharmacy Reseller (Doctor's)",38970,{0:4,1:1,2:6,3:6,4:3,5:6,6:1,7:3}],["Pharmacy Corporate",818370,{0:90,1:27,2:90,3:90,4:90,5:90,6:36,7:72,8:36,9:45}]]; /* vitamins & supplements only, no Aurora; catalog and RBA flip chart are not stock items */
-const fixPharma=l=>{(l||[]).forEach(x=>{if(x&&x.name==="Pharmacy Premium Business"&&+x.price===90930&&x.items&&x.items[10]===8)delete x.items[10]});return l};const addPharma=list=>{PHARMA.forEach(g=>{if(!list.some(x=>x.name.toLowerCase()===g[0].toLowerCase()))list.push({name:g[0],price:g[1],items:Object.assign({},g[2]),until:"",off:false})});return list};
+const fixPharma=l=>{(l||[]).forEach(x=>{if(x&&x.name==="Pharmacy Premium Business"&&+x.price===90930&&x.items&&x.items[10]===8)delete x.items[10]});return l};const addPharma=list=>list; /* 2027: Pharma packages now come from SPEC27 */
 const pkgItems=(i)=>{const c=PKG[i][1].slice();c[13]+=c[14];c[14]=0;return c}; /* Face Serum swapped to Eye Cream */
-const initPk=()=>addPharma(PKG.map((g,i)=>{const c=pkgItems(i),items={};c.forEach((q,pid)=>{if(q)items[pid]=q});return{name:g[0],price:g[2],items,until:"",off:false}}));
-const pks=()=>{const a=D.pk||(D.pk=initPk());a.sort((x,y)=>(+x.price||0)-(+y.price||0));return a}; /* always listed cheapest first */
+const initPk=()=>[];
+/* ===== 2027 packages (Jan 2027 price sheets) ===== */
+const NEWP=[{name:"F-Omega 3",lab:"(60s/bot)",u:60,pc:32,bt:1900,dp:1500,cat:"F"},{name:"F-Collagen",lab:"(7s/box)",u:7,pc:100,bt:700,dp:500,cat:"F"}];
+const OMN="F-Omega 3 (60s/bot)",CGN="F-Collagen (7s/box)";
+const mul=(o,k)=>{const r={};Object.keys(o).forEach(x=>r[x]=o[x]*k);return r};
+const PREM={0:6,1:5,2:7,3:8,4:8,5:8,6:4,7:5,8:5,9:5,10:9,11:7,12:5,14:2,15:7,CG:2},PPREM={OM:2,0:10,2:10,3:10,4:10,5:10,10:8,7:9,CG:8,6:3,1:3,8:4,9:4};
+/* keys 0-16 = product ids; OM = F-Omega 3; CG = F-Collagen. Aurora Anti-Aging is the same product as Aurora Face Serum (14) */
+const SPEC27=[["Essential 2027",11990,{1:1,2:1,3:1,4:1,5:1,8:1,9:1,10:2,11:5,12:1,14:2,15:1,CG:1}],
+["Reseller 2027",35970,{0:3,1:2,2:2,3:2,4:3,5:3,6:1,7:2,8:2,9:2,10:3,11:4,12:1,14:3,15:1,CG:2}],
+["Premium 2027",83930,PREM],["Family 2027",419650,mul(PREM,5)],["Corporate 2027",755370,mul(PREM,9)],
+["Pharma Reseller 2027",44970,{OM:1,0:4,2:5,3:5,4:4,5:6,10:3,7:2,CG:4,6:1,1:1,8:2,9:2}],
+["Pharma Premium 2027",104930,PPREM],["Pharma Family 2027",524650,mul(PPREM,5)],["Pharma Corporate 2027",944370,mul(PPREM,9)]];
+const OLDN=["essential","reseller","premium","family","corporate","essential business","premium business","pharmacy family","pharmacy premium business","pharmacy reseller (doctor's)","pharmacy corporate"];
+const pidOfName=n=>{const q=PR.find(p=>full(p).toLowerCase()===n.toLowerCase());return q?q.id:null};
+function ensureNew(d){d.custom=d.custom||[];d.prices=d.prices||[];NEWP.forEach(c=>{const fn=c.name+(c.lab?" "+c.lab:"");let id=pidOfName(fn);if(id==null){id=PR.length;const q={id,name:c.name,lab:c.lab,u:c.u,pc:c.pc,bt:c.bt,dp:c.dp,low:2*c.u,cat:c.cat,custom:true};PR.push(q);d.custom.push(q)}if(!d.prices[id])d.prices[id]={pc:c.pc,bt:c.bt,dp:c.dp,low:2*c.u}})}
+function mig27(d){ensureNew(d);const a=d.pk||(d.pk=[]);if(!d.p27){a.forEach(x=>{if(OLDN.includes(String(x.name).trim().toLowerCase()))x.off=true});d.p27=1}
+ SPEC27.forEach(g=>{if(!a.some(x=>String(x.name).toLowerCase()===g[0].toLowerCase())){const it={};Object.entries(g[2]).forEach(([k,q])=>{const id=k==="OM"?pidOfName(OMN):k==="CG"?pidOfName(CGN):+k;if(id!=null)it[id]=q});a.push({name:g[0],price:g[1],items:it,until:"",off:false})}});return a}
+const pks=()=>{const a=mig27(D);a.sort((x,y)=>(+x.price||0)-(+y.price||0));return a}; /* always listed cheapest first */
 const pkOn=p=>!p.off&&(!p.until||p.until>=today());
 const REGT="";
 const K="ifern_pos_proto_v2"+(REGT?"_"+REGT.split(".")[1].slice(0,16):"");
 function seed(){PR=PR.slice(0,BASEN);return{adj:[],orders:[],pays:[],next:1,prices:PR.map(p=>({pc:p.pc,bt:p.bt,dp:p.dp,low:p.low})),custom:[],hid:{},ref:"August 2026",agent:"",biz:{name:"",contact:"",phone:""},src:"",cust:{},ro:[],fu:30}}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}if(!D||!D.adj)D=seed();
-if(D.pk&&!D.pharm){addPharma(D.pk)}fixPharma(D.pk);D.pharm=1;
+D.pharm=1;
 D.prices=D.prices||[];PR.slice(0,BASEN).forEach(p=>{const r=D.prices[p.id]||(D.prices[p.id]={pc:p.pc,bt:p.bt,dp:p.dp,low:p.low});if(!r.dp)r.dp=p.dp});
 D.cust=D.cust||{};D.ro=D.ro||[];D.fu=D.fu||30;D.ph=D.ph||[];D.biz=D.biz||{name:"",contact:"",phone:"",loc:""};
-(D.custom||[]).forEach(c=>{if(!PR.some(p=>p.id===c.id))PR.push(c)});
+(D.custom||[]).forEach(c=>{if(!PR.some(p=>p.id===c.id))PR.push(c)});ensureNew(D);
 const bizCo=()=>((D.biz.name||"").trim()+(brn()&&(D.biz.name||"").trim()?" - "+brn():"")),bizAg=()=>[(D.biz.contact||"").trim(),(D.biz.phone||"").trim()].filter(Boolean).join(" - ");
 const save=()=>{try{if(D.biz&&reg()){D.biz.name=reg();D.biz.branch=regB().branch}localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 let custQ="",dueOnly=false,tab="sell",cart={},grp="F",disc="0",dtype="pct",pay="Cash",paid="",cname="",cphone="",agent=bizAg(),view="today",rFrom="",rTo="",printChk=false,printGuide=false,showCart=false;
@@ -456,7 +472,7 @@ function exportXlsx(mode){if(!need())return;
  D.ro.forEach(o=>o.items.forEach(i=>RO.push([o.no,dd(o.t),o.ref,full(PR[i.pid]),i.bt,i.bt*PR[i.pid].u,i.dp,i.bt*i.dp,i.bt*price(i.pid).bt])));
  const PS=[["Package","Package Price","Valid Until","Active (YES/NO)","Product","Qty"]];pks().forEach(p=>{const e=Object.entries(p.items);if(!e.length)PS.push([p.name,p.price,p.until||"",p.off?"NO":"YES","",""]);e.forEach(([k,q])=>PS.push([p.name,p.price,p.until||"",p.off?"NO":"YES",full(PR[+k]),q]))});
  const PCH=[["Date","Product / Package","Field","Old","New"]];D.ph.forEach(x=>PCH.push([dd(x.t),x.n,x.f,x.o==null?"":x.o,x.nw==null?"":x.nw]));
- const names=[["Package Setup",PS,[22,14,14,10,34,8]],["Price Changes",PCH,[12,34,14,10,10]],["Sales Log",SL,[10,12,26,16,12,30,6,12,12,12,28,10,8,14]],["Orders",OR,[10,12,26,16,12,10,9,12,28,12,8,12,8,20,12]],["Payments",PY],["Customers",CU,[24,16,8,13,13,12,14,28,14,18,16]],["Price List Requests",[["Date","Name","Contact"]]],["Inventory - i-FERN",inv("F"),[30,10,12,10,12,12,12,8,12,16,16]],["Inventory - AURORA",inv("A"),[30,10,12,10,12,12,12,8,12,16,16]],["Initial Stock",IS],["Packages",PK],["Stock Adjustments",AD],["Re-orders (DP)",RO,[11,12,18,30,10,11,10,14,12]],["Price List",PL,[34,12,9,14,12,14,26,12,12,12,10]],["Settings",[["Setting","Value"],["Data location (typed in My business)",D.biz.loc||""],["Linked folder name",""],["Last saved",new Date().toLocaleString()],["App version",VER],["License Key",D.lic||""],["Pharmacy packages added","YES"],["Company name",D.biz.name||""],["Branch",brn()],["Branch code",regB().code],["Re-order contact name",D.biz.contact||""],["Re-order contact phone",D.biz.phone||""]]]];
+ const names=[["Package Setup",PS,[22,14,14,10,34,8]],["Price Changes",PCH,[12,34,14,10,10]],["Sales Log",SL,[10,12,26,16,12,30,6,12,12,12,28,10,8,14]],["Orders",OR,[10,12,26,16,12,10,9,12,28,12,8,12,8,20,12]],["Payments",PY],["Customers",CU,[24,16,8,13,13,12,14,28,14,18,16]],["Price List Requests",[["Date","Name","Contact"]]],["Inventory - i-FERN",inv("F"),[30,10,12,10,12,12,12,8,12,16,16]],["Inventory - AURORA",inv("A"),[30,10,12,10,12,12,12,8,12,16,16]],["Initial Stock",IS],["Stock Adjustments",AD],["Re-orders (DP)",RO,[11,12,18,30,10,11,10,14,12]],["Price List",PL,[34,12,9,14,12,14,26,12,12,12,10]],["Settings",[["Setting","Value"],["Data location (typed in My business)",D.biz.loc||""],["Linked folder name",""],["Last saved",new Date().toLocaleString()],["App version",VER],["License Key",D.lic||""],["Pharmacy packages added","YES"],["Company name",D.biz.name||""],["Branch",brn()],["Branch code",regB().code],["Re-order contact name",D.biz.contact||""],["Re-order contact phone",D.biz.phone||""]]]];
  names.forEach(([n,r,w])=>XLSX.utils.book_append_sheet(wb,A(r,w),n));
  if(mode==="blob")return XLSX.write(wb,{type:"array",bookType:"xlsx"});
  try{XLSX.writeFile(wb,"ifern-data.xlsx");setBK({lastExp:Date.now(),expSig:sig(),expN:D.orders.length});toast("Export started: ifern-data.xlsx. Find it in your Downloads or Files.");render()}catch(e){toast("Downloads are blocked in this preview. The installed app can export.")}}
@@ -512,7 +528,7 @@ const brn=()=>regB().branch||((typeof D!=="undefined"&&D.biz&&D.biz.branch)||"")
 const pfx=()=>regB().code?regB().code+"-":"";
 const regFull=()=>reg()?reg()+(regB().branch?" - "+regB().branch:""):"";
 const nrm=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
-const VER="LITE 121326 V.030",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
+const VER="LITE 121326 V.031",LIM=10,PUB="4323247f59b3bca18ba321009f12949f9a02420ee20adf7276a57a6ba2ebe54d";
 const h2u=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
 const b64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function licCheck(k){k=(k||"").trim().replace(/\s+/g,"");if(!k)return{ok:false,why:""};

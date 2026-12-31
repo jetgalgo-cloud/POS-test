@@ -4,7 +4,7 @@ Test copy for trying new versions before release. Simple offline point-of-sale a
 
 **Open the app:** https://jetgalgo-cloud.github.io/POS-test/
 
-**Current version:** LITE 121326 V.030
+**Current version:** LITE 121326 V.031
 
 ## Install on your phone
 - **Android (Chrome):** menu > Install app / Add to Home screen.
