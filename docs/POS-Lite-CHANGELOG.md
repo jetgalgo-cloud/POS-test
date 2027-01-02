@@ -3,6 +3,10 @@
 Version format: LITE MMDDYY V.xxx (date of the build, then revision number).
 Each new revision adds one to V.xxx. The version shows in the app header, on the printed checklist and in the Settings sheet of the Excel export.
 
+## LITE 121326 V.035 - 2027-01-02
+- NEW: Restock planner (Stock screen). Uses the last 30 days of sales to tag each product Restock, Fast, Slow, Dead or Steady, shows roughly how many days of stock are left, suggests how much to buy (covers 30 days plus the low level), and shows the cost of dead stock at DP. A guide only. Opens Re-order (DP) in one tap.
+- Nothing else changed. Existing data files and licenses work as before.
+
 ## LITE 121326 V.034 - 2026-12-31
 - NEW: Stock screen has filters: All / Restock / Out, and a "Needs attention" box listing low and out-of-stock products.
 - NEW: Add or adjust stock now has a Reason (Delivery, Damaged, Expired, Free sample, Other). Damaged and Expired always deduct, and the Stock screen shows this month's damaged/expired units and cost.
